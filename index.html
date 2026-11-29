@@ -56,10 +56,10 @@ h2{font:600 22px/1.2 Unbounded,sans-serif;margin:0 0 14px}
 <div class="band">
   <header><div class="logo">Café<span>.</span>Démo</div><div class="tag">Menu 3D · Réalité augmentée</div></header>
   <h1>Voyez votre plat sur la table avant de commander</h1>
-  <p class="lead">Touchez un plat, tournez-le avec le doigt, puis appuyez sur « Voir sur ma table » pour le poser devant vous avec la caméra.</p>
+  <p class="lead">Touchez un plat, puis « Voir sur ma table ». Visez la table quelques secondes dans un endroit éclairé : le plat s’y pose tout seul. Glissez-le avec un doigt, tournez-le ou changez sa taille avec deux doigts.</p>
 
   <div class="stage">
-    <model-viewer id="mv" src="burger.glb" alt="Burger en 3D" camera-controls touch-action="pan-y" auto-rotate rotation-per-second="18deg" shadow-intensity="1.1" shadow-softness=".8" exposure="1.05" environment-image="neutral" camera-orbit="30deg 68deg auto" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor">
+    <model-viewer id="mv" src="burger.glb" alt="Burger en 3D" camera-controls touch-action="pan-y" auto-rotate rotation-per-second="18deg" shadow-intensity="1.1" shadow-softness=".8" exposure="1.05" environment-image="neutral" camera-orbit="30deg 68deg auto" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor">
       <button slot="ar-button" class="arbtn" id="arSlot" hidden></button>
     </model-viewer>
     <div class="hint" id="hint">Glissez pour tourner · pincez pour zoomer</div>
