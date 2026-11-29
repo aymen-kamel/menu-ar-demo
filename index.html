@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu AR démo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<style>
+/* VOICE: a lively café menu, warm and appetising, confident
+   IDEA: the dish sitting on a lit counter, menu ticket beneath
+   PICTURE: the live 3D plate, large, turning, tappable into AR
+   COLOUR/TYPE: white + charcoal, tomato red accent; Unbounded + Inter
+   LAYOUT: title, big stage, dish picker scroller, how-it-works */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141210);--ink:light-dark(#1d1b19,#f3efe9);--mut:light-dark(#6b655e,#a59d93);--stage:light-dark(#f3f1ee,#201d1a);--line:light-dark(#e6e2dc,#332e29);--acc:#e2412b;--card:light-dark(#fff,#1b1815)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font:800 20px/1 Unbounded,sans-serif;letter-spacing:-.01em}
+.logo span{color:var(--acc)}
+.tag{font-size:13px;color:var(--mut)}
+h1{font:800 clamp(28px,5vw,46px)/1.05 Unbounded,sans-serif;margin:18px 0 8px;text-wrap:balance;letter-spacing:-.02em}
+.lead{color:var(--mut);max-width:60ch;margin:0}
+.stage{position:relative;margin-top:22px;border-radius:24px;background:radial-gradient(120% 90% at 50% 20%,light-dark(#fff,#2a2622) 0%,var(--stage) 60%);height:clamp(340px,58vh,560px);overflow:hidden}
+model-viewer{width:100%;height:100%;--poster-color:transparent;background:transparent}
+.info{position:absolute;left:16px;bottom:16px;right:16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;pointer-events:none}
+.ticket{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;pointer-events:auto;box-shadow:0 8px 24px rgb(0 0 0/.08)}
+.ticket b{display:block;font:600 18px/1.2 Unbounded,sans-serif}
+.ticket small{color:var(--mut);font-size:13px}
+.price{color:var(--acc);font-weight:600;white-space:nowrap}
+.arbtn{pointer-events:auto;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;border:0;border-radius:999px;background:var(--acc);color:#fff;font:600 16px Inter,sans-serif;cursor:pointer;box-shadow:0 10px 26px rgb(226 65 43/.35)}
+.arbtn:focus-visible,.dish:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.arbtn svg{width:22px;height:22px}
+.hint{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--mut);background:var(--card);border:1px solid var(--line);padding:6px 12px;border-radius:999px;white-space:nowrap}
+h2{font:600 22px/1.2 Unbounded,sans-serif;margin:0 0 14px}
+.row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.dish{flex:0 0 220px;scroll-snap-align:start;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:18px;padding:14px;cursor:pointer;font:inherit;min-height:44px}
+.dish[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px rgb(226 65 43/.15)}
+.dish .n{font-weight:600;display:block}
+.dish .d{font-size:13px;color:var(--mut);display:block;margin:2px 0 8px}
+.badge{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;background:light-dark(#fdecea,#3a1e19);color:var(--acc)}
+.badge.off{background:var(--stage);color:var(--mut)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:0;padding:0;list-style:none}
+.steps li{border-top:2px solid var(--ink);padding-top:10px}
+.steps b{display:block;margin-bottom:2px}
+.steps span{color:var(--mut);font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:600px){.info{flex-direction:column;align-items:stretch}.arbtn{justify-content:center}.hint{font-size:13px}}
+@media(prefers-reduced-motion:reduce){model-viewer{--auto-rotate:0}}
+</style>
+</head>
+<body>
+<div class="band">
+  <header><div class="logo">Café<span>.</span>Démo</div><div class="tag">Menu 3D · Réalité augmentée</div></header>
+  <h1>Voyez votre plat sur la table avant de commander</h1>
+  <p class="lead">Touchez un plat, tournez-le avec le doigt, puis appuyez sur « Voir sur ma table » pour le poser devant vous avec la caméra.</p>
+
+  <div class="stage">
+    <model-viewer id="mv" src="burger.glb" alt="Burger en 3D" camera-controls touch-action="pan-y" auto-rotate rotation-per-second="18deg" shadow-intensity="1.1" shadow-softness=".8" exposure="1.05" environment-image="neutral" camera-orbit="30deg 68deg auto" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor">
+      <button slot="ar-button" class="arbtn" id="arSlot" hidden></button>
+    </model-viewer>
+    <div class="hint" id="hint">Glissez pour tourner · pincez pour zoomer</div>
+    <div class="info">
+      <div class="ticket"><b id="tName">Burger maison</b><small id="tDesc">Bœuf, cheddar, salade, tomate</small> · <span class="price" id="tPrice">18,500 DT</span></div>
+      <button class="arbtn" id="ar" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>Voir sur ma table</button>
+    </div>
+  </div>
+</div>
+
+<div class="band">
+  <h2>La carte</h2>
+  <div class="row" id="menu" role="group" aria-label="Plats"></div>
+  <p class="note">Plats, prix et modèles 3D d'exemple, pour la démonstration. Les vrais plats seront scannés sur place.</p>
+</div>
+
+<div class="band">
+  <h2>Comment ça marche</h2>
+  <ol class="steps">
+    <li><b>Scanner le QR code</b><span>Sur la table, sans application à installer.</span></li>
+    <li><b>Choisir un plat</b><span>Le voir en 3D, à sa vraie taille.</span></li>
+    <li><b>Le poser sur la table</b><span>La caméra montre le plat devant vous.</span></li>
+    <li><b>Commander</b><span>Le client sait exactement ce qu'il va recevoir.</span></li>
+  </ol>
+  <p class="note" id="arNote">La réalité augmentée s'ouvre sur iPhone (Safari) et sur les téléphones Android compatibles, quand la page est ouverte directement dans le navigateur.</p>
+</div>
+
+<script>
+{
+  const dishes=[
+    {id:'burger',n:'Burger maison',d:'Bœuf, cheddar, salade, tomate',p:'18,500 DT',src:'burger',ar:true},
+    {id:'cake',n:'Gâteau chocolat',d:'Ganache, crème, cerises',p:'9,000 DT',src:'cake',ar:true},
+    {id:'cafe',n:'Café crème',d:'Bientôt en 3D',p:'3,500 DT',src:null,ar:false},
+    {id:'jus',n:'Jus de fraise',d:'Bientôt en 3D',p:'6,000 DT',src:null,ar:false}
+  ];
+  const mv=document.getElementById('mv'),menu=document.getElementById('menu'),arBtn=document.getElementById('ar'),slot=document.getElementById('arSlot'),note=document.getElementById('arNote');
+  const tN=document.getElementById('tName'),tD=document.getElementById('tDesc'),tP=document.getElementById('tPrice');
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let cur='burger';
+  function render(){
+    menu.innerHTML=dishes.map(x=>`<button class="dish" type="button" data-id="${esc(x.id)}" aria-pressed="${x.id===cur}"${x.src?'':' disabled'}><span class="n">${esc(x.n)}</span><span class="d">${esc(x.d)}</span><span class="badge${x.ar?'':' off'}">${x.ar?'3D + AR':'Photo'}</span> <span class="price">${esc(x.p)}</span></button>`).join('');
+  }
+  function pick(id){
+    const x=dishes.find(d=>d.id===id); if(!x||!x.src) return;
+    cur=id; mv.src=x.src+'.glb'; mv.alt=x.n+' en 3D';
+    tN.textContent=x.n; tD.textContent=x.d; tP.textContent=x.p; render();
+  }
+  menu.addEventListener('click',e=>{const b=e.target.closest('.dish'); if(b) pick(b.dataset.id)});
+  arBtn.addEventListener('click',()=>{
+    if(mv.canActivateAR){ try{mv.activateAR()}catch(err){showMsg()} }
+    else showMsg();
+  });
+  function showMsg(){
+    note.textContent="Ce téléphone ne prend pas en charge la réalité augmentée. Essayez avec Safari sur iPhone ou Chrome sur un Android compatible ARCore.";
+    note.style.color='var(--acc)'; note.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  mv.addEventListener('pointerdown',()=>{document.getElementById('hint').style.opacity='0'},{once:true});
+  render();
+}
+</script>
+</body>
+</html>
