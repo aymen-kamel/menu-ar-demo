@@ -3,121 +3,168 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Menu AR démo</title>
+<title>Menu 3D</title>
+<meta name="theme-color" content="#f8ebe6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="data.js"></script>
 <style>
-/* VOICE: a lively café menu, warm and appetising, confident
-   IDEA: the dish sitting on a lit counter, menu ticket beneath
-   PICTURE: the live 3D plate, large, turning, tappable into AR
-   COLOUR/TYPE: white + charcoal, tomato red accent; Unbounded + Inter
-   LAYOUT: title, big stage, dish picker scroller, how-it-works */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141210);--ink:light-dark(#1d1b19,#f3efe9);--mut:light-dark(#6b655e,#a59d93);--stage:light-dark(#f3f1ee,#201d1a);--line:light-dark(#e6e2dc,#332e29);--acc:#e2412b;--card:light-dark(#fff,#1b1815)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.logo{font:800 20px/1 Unbounded,sans-serif;letter-spacing:-.01em}
-.logo span{color:var(--acc)}
-.tag{font-size:13px;color:var(--mut)}
-h1{font:800 clamp(28px,5vw,46px)/1.05 Unbounded,sans-serif;margin:18px 0 8px;text-wrap:balance;letter-spacing:-.02em}
-.lead{color:var(--mut);max-width:60ch;margin:0}
-.stage{position:relative;margin-top:22px;border-radius:24px;background:radial-gradient(120% 90% at 50% 20%,light-dark(#fff,#2a2622) 0%,var(--stage) 60%);height:clamp(340px,58vh,560px);overflow:hidden}
-model-viewer{width:100%;height:100%;--poster-color:transparent;background:transparent}
-.info{position:absolute;left:16px;bottom:16px;right:16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;pointer-events:none}
-.ticket{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;pointer-events:auto;box-shadow:0 8px 24px rgb(0 0 0/.08)}
-.ticket b{display:block;font:600 18px/1.2 Unbounded,sans-serif}
-.ticket small{color:var(--mut);font-size:13px}
-.price{color:var(--acc);font-weight:600;white-space:nowrap}
-.arbtn{pointer-events:auto;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;border:0;border-radius:999px;background:var(--acc);color:#fff;font:600 16px Inter,sans-serif;cursor:pointer;box-shadow:0 10px 26px rgb(226 65 43/.35)}
-.arbtn:focus-visible,.dish:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.arbtn svg{width:22px;height:22px}
-.hint{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--mut);background:var(--card);border:1px solid var(--line);padding:6px 12px;border-radius:999px;white-space:nowrap}
-h2{font:600 22px/1.2 Unbounded,sans-serif;margin:0 0 14px}
-.row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
-.dish{flex:0 0 220px;scroll-snap-align:start;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:18px;padding:14px;cursor:pointer;font:inherit;min-height:44px}
-.dish[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px rgb(226 65 43/.15)}
-.dish .n{font-weight:600;display:block}
-.dish .d{font-size:13px;color:var(--mut);display:block;margin:2px 0 8px}
-.badge{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;background:light-dark(#fdecea,#3a1e19);color:var(--acc)}
-.badge.off{background:var(--stage);color:var(--mut)}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:0;padding:0;list-style:none}
-.steps li{border-top:2px solid var(--ink);padding-top:10px}
-.steps b{display:block;margin-bottom:2px}
-.steps span{color:var(--mut);font-size:15px}
-.note{font-size:13px;color:var(--mut);margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
-@media(max-width:600px){.info{flex-direction:column;align-items:stretch}.arbtn{justify-content:center}.hint{font-size:13px}}
-@media(prefers-reduced-motion:reduce){model-viewer{--auto-rotate:0}}
+.top{padding:28px 0 18px;text-align:center}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--acc);display:inline-block}
+.top h1{font-size:clamp(44px,11vw,72px);line-height:1;margin:14px 0 6px;text-wrap:balance}
+.top h1 em{font-style:italic;color:var(--acc)}
+.top p{margin:0 auto;max-width:36ch}
+.cats{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.cats .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+.cats .wrap::-webkit-scrollbar{display:none}
+.cat{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:700;font-size:15px;cursor:pointer}
+.cat[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+section.group{padding:18px 0 6px}
+section.group h2{font-size:34px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
+.dish{display:flex;flex-direction:column;text-align:left;border:0;padding:0;cursor:pointer;overflow:hidden;transition:transform .2s}
+.dish:active{transform:scale(.98)}
+.plate{position:relative;aspect-ratio:1/1;background:radial-gradient(60% 55% at 50% 58%,var(--plate) 0 62%,transparent 63%),radial-gradient(90% 80% at 50% 40%,light-dark(#fdf1ec,#2a1f1c),light-dark(#f4dcd4,#1f1715));}
+.plate img,.plate model-viewer{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain}
+.plate .badge{position:absolute;top:12px;left:12px}
+.dish .body{padding:14px 16px 16px;display:grid;gap:4px}
+.dish h3{font-size:26px;line-height:1.05}
+.dish p{margin:0;font-size:14px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.price{font-weight:800;white-space:nowrap}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.see{font-size:13px;font-weight:700;color:var(--acc)}
+.empty{padding:60px 0;text-align:center}
+footer{padding:36px 0 48px;text-align:center;font-size:13px;color:var(--mut)}
+/* sheet */
+dialog{border:0;padding:0;margin:auto 0 0;width:100%;max-width:100%;max-height:96dvh;height:96dvh;background:var(--paper);color:var(--ink);border-radius:28px 28px 0 0;overflow:hidden}
+dialog::backdrop{background:rgb(30 12 8/.45)}
+dialog[open]{animation:up .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100%}
+.stage{position:relative;background:radial-gradient(70% 60% at 50% 45%,light-dark(#fff,#33262300),transparent),linear-gradient(light-dark(#fbefe9,#241a18),light-dark(#f4dcd4,#1d1513))}
+.stage model-viewer{width:100%;height:100%}
+.close{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:var(--paper);box-shadow:var(--shadow);cursor:pointer;display:grid;place-items:center;z-index:2}
+.grab{position:absolute;top:8px;left:50%;width:44px;height:5px;border-radius:9px;background:var(--line);transform:translateX(-50%)}
+.hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:600;background:var(--paper);padding:6px 12px;border-radius:999px;white-space:nowrap;box-shadow:var(--shadow)}
+.info{padding:18px max(4vw,18px) calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px;max-width:640px;width:100%;margin:0 auto}
+.info h2{font-size:36px;line-height:1}
+.info p{margin:0}
+.cta{width:100%;min-height:56px;font-size:17px}
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12.5px;color:var(--mut);text-align:center}
+.tips b{display:block;color:var(--ink);font-size:13px}
+.noar{font-size:13.5px;color:var(--mut);text-align:center;margin:0}
+@media(min-width:760px){dialog{max-width:980px;height:min(86vh,720px);margin:auto;border-radius:28px}.sheet{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:1fr}.info{align-content:center}}
 </style>
 </head>
 <body>
-<div class="band">
-  <header><div class="logo">Café<span>.</span>Démo</div><div class="tag">Menu 3D · Réalité augmentée</div></header>
-  <h1>Voyez votre plat sur la table avant de commander</h1>
-  <p class="lead">Touchez un plat, puis « Voir sur ma table ». Visez la table quelques secondes dans un endroit éclairé : le plat s’y pose tout seul. Glissez-le avec un doigt, tournez-le ou changez sa taille avec deux doigts.</p>
+<header class="top wrap">
+  <span class="pill"><i></i>Menu 3D · voyez le plat sur votre table</span>
+  <h1 id="rName">Menu</h1>
+  <p class="muted" id="rTag"></p>
+</header>
+<nav class="cats" aria-label="Catégories"><div class="wrap" id="cats"></div></nav>
+<main class="wrap" id="menu"><div class="empty muted">Chargement du menu…</div></main>
+<footer class="wrap" id="foot"></footer>
 
-  <div class="stage">
-    <model-viewer id="mv" src="burger.glb" alt="Burger en 3D" camera-controls touch-action="pan-y" auto-rotate rotation-per-second="18deg" shadow-intensity="1.1" shadow-softness=".8" exposure="1.05" environment-image="neutral" camera-orbit="30deg 68deg auto" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor">
-      <button slot="ar-button" class="arbtn" id="arSlot" hidden></button>
-    </model-viewer>
-    <div class="hint" id="hint">Glissez pour tourner · pincez pour zoomer</div>
+<dialog id="sheet" aria-labelledby="sName">
+  <div class="sheet">
+    <div class="stage">
+      <span class="grab" aria-hidden="true"></span>
+      <button class="close" id="close" type="button" aria-label="Fermer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <model-viewer id="mv" camera-controls touch-action="pan-y" auto-rotate rotation-per-second="14deg" auto-rotate-delay="1500" shadow-intensity="1.2" shadow-softness=".7" exposure="1.1" environment-image="neutral" camera-orbit="25deg 65deg auto" ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" ar-scale="auto" interaction-prompt="none">
+        <button slot="ar-button" hidden></button>
+      </model-viewer>
+      <span class="hint">Glissez pour tourner · pincez pour zoomer</span>
+    </div>
     <div class="info">
-      <div class="ticket"><b id="tName">Burger maison</b><small id="tDesc">Bœuf, cheddar, salade, tomate</small> · <span class="price" id="tPrice">18,500 DT</span></div>
-      <button class="arbtn" id="ar" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>Voir sur ma table</button>
+      <span class="badge" id="sCat"></span>
+      <h2 id="sName"></h2>
+      <p class="muted" id="sDesc"></p>
+      <div class="row"><span class="price" id="sPrice" style="font-size:22px"></span></div>
+      <button class="btn cta" id="arBtn" type="button">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>
+        Voir sur ma table
+      </button>
+      <p class="noar" id="noAr" hidden>La réalité augmentée n'est pas disponible ici. Ouvrez ce menu dans Safari (iPhone) ou Chrome (Android).</p>
+      <div class="tips"><span><b>1. Lumière</b>Un endroit bien éclairé</span><span><b>2. Visez</b>La table, 2 à 3 secondes</span><span><b>3. Bougez</b>Un doigt glisse, deux tournent</span></div>
     </div>
   </div>
-</div>
-
-<div class="band">
-  <h2>La carte</h2>
-  <div class="row" id="menu" role="group" aria-label="Plats"></div>
-  <p class="note">Plats, prix et modèles 3D d'exemple, pour la démonstration. Les vrais plats seront scannés sur place.</p>
-</div>
-
-<div class="band">
-  <h2>Comment ça marche</h2>
-  <ol class="steps">
-    <li><b>Scanner le QR code</b><span>Sur la table, sans application à installer.</span></li>
-    <li><b>Choisir un plat</b><span>Le voir en 3D, à sa vraie taille.</span></li>
-    <li><b>Le poser sur la table</b><span>La caméra montre le plat devant vous.</span></li>
-    <li><b>Commander</b><span>Le client sait exactement ce qu'il va recevoir.</span></li>
-  </ol>
-  <p class="note" id="arNote">La réalité augmentée s'ouvre sur iPhone (Safari) et sur les téléphones Android compatibles, quand la page est ouverte directement dans le navigateur.</p>
-</div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 {
-  const dishes=[
-    {id:'burger',n:'Burger maison',d:'Bœuf, cheddar, salade, tomate',p:'18,500 DT',src:'burger',ar:true},
-    {id:'cake',n:'Gâteau chocolat',d:'Ganache, crème, cerises',p:'9,000 DT',src:'cake',ar:true},
-    {id:'cafe',n:'Café crème',d:'Bientôt en 3D',p:'3,500 DT',src:null,ar:false},
-    {id:'jus',n:'Jus de fraise',d:'Bientôt en 3D',p:'6,000 DT',src:null,ar:false}
-  ];
-  const mv=document.getElementById('mv'),menu=document.getElementById('menu'),arBtn=document.getElementById('ar'),slot=document.getElementById('arSlot'),note=document.getElementById('arNote');
-  const tN=document.getElementById('tName'),tD=document.getElementById('tDesc'),tP=document.getElementById('tPrice');
-  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let cur='burger';
+  const D = window.MenuData, esc = D.esc;
+  const $ = id => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const slug = params.get("r") || D.cfg.defaultSlug || "demo";
+  let R = null, dishes = [], cur = null;
+
+  function plate(d){
+    if (d.poster_url) return `<img src="${esc(d.poster_url)}" alt="" loading="lazy">`;
+    if (d.model_url) return `<model-viewer src="${esc(d.model_url)}" loading="lazy" reveal="auto" auto-rotate rotation-per-second="20deg" interaction-prompt="none" disable-zoom disable-pan environment-image="neutral" shadow-intensity="1" camera-orbit="25deg 62deg auto" style="pointer-events:none"></model-viewer>`;
+    return "";
+  }
   function render(){
-    menu.innerHTML=dishes.map(x=>`<button class="dish" type="button" data-id="${esc(x.id)}" aria-pressed="${x.id===cur}"${x.src?'':' disabled'}><span class="n">${esc(x.n)}</span><span class="d">${esc(x.d)}</span><span class="badge${x.ar?'':' off'}">${x.ar?'3D + AR':'Photo'}</span> <span class="price">${esc(x.p)}</span></button>`).join('');
+    const cats = [...new Set(dishes.map(d => d.category || "Menu"))];
+    $("cats").innerHTML = cats.length > 1 ? cats.map((c,i)=>`<button class="cat" type="button" data-cat="${esc(c)}" aria-pressed="${i===0}">${esc(c)}</button>`).join("") : "";
+    $("cats").parentElement.hidden = cats.length < 2;
+    if (!dishes.length){ $("menu").innerHTML = `<div class="empty muted">Le menu arrive bientôt.</div>`; return; }
+    $("menu").innerHTML = cats.map(c => `<section class="group" id="cat-${esc(D.slugify(c))}"><h2>${esc(c)}</h2><div class="grid">${
+      dishes.filter(d => (d.category||"Menu")===c).map(d => `<button class="dish card" type="button" data-id="${esc(d.id)}">
+        <div class="plate">${plate(d)}${d.model_url?'<span class="badge">3D</span>':''}</div>
+        <div class="body"><h3>${esc(d.name)}</h3>${d.description?`<p>${esc(d.description)}</p>`:""}
+        <div class="row"><span class="price">${esc(D.money(d.price,R.currency))}</span>${d.model_url?'<span class="see">Voir en 3D →</span>':''}</div></div></button>`).join("")
+    }</div></section>`).join("");
   }
-  function pick(id){
-    const x=dishes.find(d=>d.id===id); if(!x||!x.src) return;
-    cur=id; mv.src=x.src+'.glb'; mv.alt=x.n+' en 3D';
-    tN.textContent=x.n; tD.textContent=x.d; tP.textContent=x.p; render();
+  function open(id){
+    const d = dishes.find(x => String(x.id) === String(id)); if (!d || !d.model_url) return;
+    cur = d; const mv = $("mv"), s = Number(d.scale) || 1;
+    mv.setAttribute("scale", `${s} ${s} ${s}`);
+    mv.src = d.model_url; mv.alt = d.name + " en 3D";
+    if (d.poster_url) mv.poster = d.poster_url; else mv.removeAttribute("poster");
+    $("sName").textContent = d.name; $("sDesc").textContent = d.description || "";
+    $("sCat").textContent = d.category || "Menu"; $("sPrice").textContent = D.money(d.price, R.currency);
+    $("noAr").hidden = true;
+    $("sheet").showModal();
   }
-  menu.addEventListener('click',e=>{const b=e.target.closest('.dish'); if(b) pick(b.dataset.id)});
-  arBtn.addEventListener('click',()=>{
-    if(mv.canActivateAR){ try{mv.activateAR()}catch(err){showMsg()} }
-    else showMsg();
+  function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("on"),3200); }
+
+  $("menu").addEventListener("click", e => { const b = e.target.closest(".dish"); if (b) open(b.dataset.id); });
+  $("cats").addEventListener("click", e => {
+    const b = e.target.closest(".cat"); if (!b) return;
+    document.querySelectorAll(".cat").forEach(x => x.setAttribute("aria-pressed", x===b));
+    document.getElementById("cat-"+D.slugify(b.dataset.cat))?.scrollIntoView({behavior:"smooth",block:"start"});
   });
-  function showMsg(){
-    note.textContent="Ce téléphone ne prend pas en charge la réalité augmentée. Essayez avec Safari sur iPhone ou Chrome sur un Android compatible ARCore.";
-    note.style.color='var(--acc)'; note.scrollIntoView({behavior:'smooth',block:'center'});
-  }
-  mv.addEventListener('pointerdown',()=>{document.getElementById('hint').style.opacity='0'},{once:true});
-  render();
+  $("close").addEventListener("click", () => $("sheet").close());
+  $("sheet").addEventListener("click", e => { if (e.target === $("sheet")) $("sheet").close(); });
+  $("arBtn").addEventListener("click", () => {
+    const mv = $("mv");
+    if (mv.canActivateAR) { try { mv.activateAR(); } catch(err){ $("noAr").hidden = false; } }
+    else { $("noAr").hidden = false; toast("Ouvrez le menu dans Safari ou Chrome pour la réalité augmentée"); }
+  });
+
+  (async () => {
+    try {
+      R = await D.getRestaurant(slug);
+      if (!R){ $("rName").textContent = "Menu introuvable"; $("menu").innerHTML = `<div class="empty muted">Vérifiez le lien ou le QR code.</div>`; return; }
+      document.title = R.name + " · Menu 3D";
+      const parts = R.name.split(" ");
+      $("rName").innerHTML = parts.length > 1 ? esc(parts.slice(0,-1).join(" ")) + " <em>" + esc(parts.at(-1)) + "</em>" : esc(R.name);
+      $("rTag").textContent = R.tagline || "";
+      dishes = await D.listDishes(R.id);
+      render();
+      $("foot").textContent = D.live ? "Menu en réalité augmentée" : "Mode démo · plats et prix d'exemple";
+    } catch(err){
+      console.error(err);
+      $("menu").innerHTML = `<div class="empty muted">Impossible de charger le menu pour le moment.</div>`;
+    }
+  })();
 }
 </script>
 </body>

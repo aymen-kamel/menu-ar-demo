@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin menu 3D</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<style>
+header.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;flex-wrap:wrap}
+.logo{font-family:"Instrument Serif",serif;font-size:30px;line-height:1}
+.logo em{color:var(--acc)}
+.panel{padding:clamp(18px,3vw,28px);margin-bottom:16px}
+.panel h2{font-size:30px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.note{padding:14px 16px;border-radius:16px;background:light-dark(#fff3d6,#3a2f12);font-size:14.5px}
+.note b{display:block;margin-bottom:2px}
+.login{max-width:420px;margin:8vh auto 0;display:grid;gap:12px}
+.share{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+#qr{background:#fff;padding:10px;border-radius:14px;width:150px;height:150px}
+#qr img,#qr canvas{width:130px!important;height:130px!important}
+.link{font-weight:700;word-break:break-all}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.list{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border-radius:18px;border:1.5px solid var(--line);background:var(--paper)}
+.thumb{width:64px;height:64px;border-radius:14px;background:radial-gradient(circle at 50% 55%,var(--plate) 0 55%,light-dark(#f4dcd4,#1f1715) 56%);overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:contain}
+.item b{display:block;font-size:16px}
+.item small{color:var(--mut);font-size:13px}
+.item .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.off{opacity:.55}
+.icon{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);cursor:pointer;display:grid;place-items:center}
+dialog{border:0;padding:0;width:min(980px,100%);max-height:96dvh;background:var(--paper);color:var(--ink);border-radius:26px}
+dialog::backdrop{background:rgb(30 12 8/.45)}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
+.preview{position:relative;min-height:360px;background:linear-gradient(light-dark(#fbefe9,#241a18),light-dark(#f4dcd4,#1d1513))}
+.preview model-viewer{position:absolute;inset:0;width:100%;height:100%}
+.preview .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mut)}
+.dims{position:absolute;left:12px;bottom:12px;right:12px;font-size:13px;font-weight:700;background:var(--paper);padding:8px 12px;border-radius:12px}
+.fields{padding:22px;display:grid;gap:12px;align-content:start;overflow:auto;max-height:96dvh}
+.drop{display:grid;place-items:center;text-align:center;gap:4px;min-height:96px;border:2px dashed var(--line);border-radius:16px;padding:14px;cursor:pointer;font-size:14px}
+.drop strong{font-size:15px}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.check{display:flex;align-items:center;gap:10px;font-weight:600;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--acc)}
+.progress{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+@media(max-width:760px){.form{grid-template-columns:1fr}.preview{min-height:300px}.fields{max-height:none}.share{grid-template-columns:1fr;justify-items:start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <div class="logo">Menu <em>3D</em> · admin</div>
+    <div class="actions" style="margin:0"><a class="btn ghost small" id="viewMenu" href="index.html" target="_blank" rel="noopener">Voir le menu</a><button class="btn ghost small" id="logout" type="button" hidden>Déconnexion</button></div>
+  </header>
+
+  <div id="demoNote" class="note" hidden><b>Mode démo</b>Connectez Supabase dans <code>config.js</code> pour ajouter vos plats. Les étapes sont dans le fichier README du projet.</div>
+
+  <form id="login" class="login card panel" hidden>
+    <h2>Connexion</h2>
+    <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="pass">Mot de passe</label><input id="pass" type="password" autocomplete="current-password" required></div>
+    <button class="btn" type="submit">Se connecter</button>
+    <small class="muted" id="loginErr"></small>
+  </form>
+
+  <div id="app" hidden>
+    <section class="card panel">
+      <h2>Restaurant</h2>
+      <div class="grid2">
+        <div class="field"><label for="rSel">Choisir</label><select id="rSel"></select></div>
+        <div class="field" style="align-self:end"><button class="btn ghost" id="newR" type="button">+ Nouveau restaurant</button></div>
+      </div>
+      <form id="rForm" class="grid2" style="margin-top:12px">
+        <div class="field"><label for="rName">Nom</label><input id="rName" required></div>
+        <div class="field"><label for="rSlug">Lien (slug)</label><input id="rSlug" pattern="[a-z0-9-]+" required><small>Lettres minuscules, chiffres et tirets</small></div>
+        <div class="field"><label for="rTagline">Phrase d'accueil</label><input id="rTagline"></div>
+        <div class="field"><label for="rCur">Devise</label><input id="rCur" value="DT"></div>
+        <div class="field" style="align-self:end"><button class="btn" type="submit">Enregistrer le restaurant</button></div>
+      </form>
+    </section>
+
+    <section class="card panel" id="shareBox" hidden>
+      <h2>QR code des tables</h2>
+      <div class="share">
+        <div id="qr" aria-label="QR code du menu"></div>
+        <div>
+          <span class="muted">Lien du menu</span>
+          <div class="link" id="menuLink"></div>
+          <div class="actions">
+            <button class="btn small" id="dlQr" type="button">Télécharger le QR</button>
+            <button class="btn ghost small" id="copy" type="button">Copier le lien</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card panel" id="dishBox" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+        <h2 style="margin:0">Plats</h2><button class="btn" id="addDish" type="button">+ Ajouter un plat</button>
+      </div>
+      <div class="list" id="dishes"></div>
+    </section>
+  </div>
+</div>
+
+<dialog id="dlg" aria-labelledby="dTitle">
+  <form class="form" id="dForm" method="dialog">
+    <div class="preview">
+      <model-viewer id="pv" camera-controls auto-rotate shadow-intensity="1.2" environment-image="neutral" exposure="1.1" camera-orbit="25deg 65deg auto" interaction-prompt="none"></model-viewer>
+      <div class="empty" id="pvEmpty">Ajoutez un fichier 3D (.glb) pour voir l'aperçu</div>
+      <div class="dims" id="dims" hidden></div>
+    </div>
+    <div class="fields">
+      <h2 id="dTitle" style="font-size:30px">Nouveau plat</h2>
+      <label class="drop" for="glb" style="position:relative"><strong id="glbLabel">Choisir le fichier 3D (.glb)</strong><span class="muted">Exporté depuis KIRI Engine ou Polycam · 15 Mo max conseillé</span><input id="glb" type="file" accept=".glb,model/gltf-binary"></label>
+      <div class="field"><label for="dName">Nom du plat</label><input id="dName" required></div>
+      <div class="grid2">
+        <div class="field"><label for="dCat">Catégorie</label><input id="dCat" list="catList" placeholder="Plats, Desserts, Boissons…"><datalist id="catList"></datalist></div>
+        <div class="field"><label for="dPrice">Prix</label><input id="dPrice" type="number" step="0.001" min="0" inputmode="decimal"></div>
+      </div>
+      <div class="field"><label for="dDesc">Description</label><textarea id="dDesc" maxlength="220"></textarea></div>
+      <div class="field"><label for="dSize">Taille réelle (cm, le plus grand côté)</label><input id="dSize" type="number" step="0.5" min="1" inputmode="decimal"><small id="sizeHelp">Mesurez l'assiette ou le plat : il apparaîtra à cette taille sur la table</small></div>
+      <label class="check"><input type="checkbox" id="dAvail" checked> Disponible sur le menu</label>
+      <div class="progress" id="prog" hidden><i></i></div>
+      <div class="actions">
+        <button class="btn" id="save" type="button">Enregistrer</button>
+        <button class="btn ghost" id="cancel" type="button">Annuler</button>
+      </div>
+      <small class="muted" id="dErr"></small>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+  const D = window.MenuData, sb = D.sb, esc = D.esc;
+  const $ = id => document.getElementById(id);
+  const BUCKET = "menu";
+  let restaurants = [], R = null, dishes = [], editing = null, file = null, base = null, qr = null;
+
+  function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("on"),3200); }
+  const menuUrl = slug => new URL("index.html?r=" + encodeURIComponent(slug), location.href).href;
+  const pub = path => sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+
+  // ---------- auth ----------
+  async function boot(){
+    if (!D.live){ $("demoNote").hidden = false; return; }
+    const { data } = await sb.auth.getSession();
+    if (data.session) start(); else $("login").hidden = false;
+  }
+  $("login").addEventListener("submit", async e => {
+    e.preventDefault(); $("loginErr").textContent = "";
+    const { error } = await sb.auth.signInWithPassword({ email:$("email").value.trim(), password:$("pass").value });
+    if (error){ $("loginErr").textContent = "Email ou mot de passe incorrect."; return; }
+    $("login").hidden = true; start();
+  });
+  $("logout").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
+
+  async function start(){
+    $("app").hidden = false; $("logout").hidden = false;
+    await loadRestaurants();
+  }
+
+  // ---------- restaurants ----------
+  async function loadRestaurants(selectId){
+    const { data, error } = await sb.from("restaurants").select("*").order("created_at");
+    if (error){ toast("Erreur : " + error.message); return; }
+    restaurants = data || [];
+    $("rSel").innerHTML = restaurants.length ? restaurants.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join("") : `<option value="">Aucun restaurant</option>`;
+    const pick = restaurants.find(r => r.id === selectId) || restaurants[0] || null;
+    if (pick) $("rSel").value = pick.id;
+    selectRestaurant(pick);
+  }
+  function selectRestaurant(r){
+    R = r;
+    $("rName").value = r?.name || ""; $("rSlug").value = r?.slug || ""; $("rTagline").value = r?.tagline || ""; $("rCur").value = r?.currency || "DT";
+    $("shareBox").hidden = !r; $("dishBox").hidden = !r;
+    if (!r) return;
+    const url = menuUrl(r.slug);
+    $("menuLink").textContent = url; $("viewMenu").href = url;
+    $("qr").innerHTML = ""; qr = new QRCode($("qr"), { text:url, width:260, height:260, correctLevel:QRCode.CorrectLevel.M });
+    loadDishes();
+  }
+  $("rSel").addEventListener("change", () => selectRestaurant(restaurants.find(r => r.id === $("rSel").value)));
+  $("newR").addEventListener("click", () => { R = null; $("rForm").reset(); $("rCur").value = "DT"; $("shareBox").hidden = true; $("dishBox").hidden = true; $("rName").focus(); });
+  $("rName").addEventListener("input", () => { if (!R) $("rSlug").value = D.slugify($("rName").value); });
+  $("rForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const row = { name:$("rName").value.trim(), slug:D.slugify($("rSlug").value), tagline:$("rTagline").value.trim() || null, currency:$("rCur").value.trim() || "DT" };
+    const q = R ? sb.from("restaurants").update(row).eq("id", R.id).select().single() : sb.from("restaurants").insert(row).select().single();
+    const { data, error } = await q;
+    if (error){ toast(error.code === "23505" ? "Ce lien existe déjà, choisissez-en un autre" : "Erreur : " + error.message); return; }
+    toast("Restaurant enregistré"); loadRestaurants(data.id);
+  });
+  $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(menuUrl(R.slug)); toast("Lien copié"); } catch { toast("Copiez le lien affiché"); } });
+  $("dlQr").addEventListener("click", () => {
+    const c = $("qr").querySelector("canvas"); if (!c) return;
+    const out = document.createElement("canvas"), pad = 40; out.width = c.width + pad*2; out.height = c.height + pad*2;
+    const x = out.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0,0,out.width,out.height); x.drawImage(c, pad, pad);
+    const a = document.createElement("a"); a.href = out.toDataURL("image/png"); a.download = "qr-" + R.slug + ".png"; a.click();
+  });
+
+  // ---------- dishes ----------
+  async function loadDishes(){
+    dishes = await D.listDishes(R.id, true);
+    $("catList").innerHTML = [...new Set(dishes.map(d => d.category).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join("");
+    $("dishes").innerHTML = dishes.length ? dishes.map(d => `<div class="item${d.available ? "" : " off"}">
+      <div class="thumb">${d.poster_url ? `<img src="${esc(d.poster_url)}" alt="">` : ""}</div>
+      <div><b>${esc(d.name)}</b><small>${esc(d.category || "Sans catégorie")} · ${esc(D.money(d.price, R.currency))}${d.available ? "" : " · masqué"}</small></div>
+      <div class="acts">
+        <button class="icon" type="button" data-act="toggle" data-id="${esc(d.id)}" aria-label="${d.available ? "Masquer" : "Afficher"}" title="${d.available ? "Masquer" : "Afficher"}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${d.available ? "" : '<path d="M4 4l16 16"/>'}</svg></button>
+        <button class="icon" type="button" data-act="edit" data-id="${esc(d.id)}" aria-label="Modifier" title="Modifier"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
+        <button class="icon" type="button" data-act="del" data-id="${esc(d.id)}" aria-label="Supprimer" title="Supprimer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+      </div></div>`).join("") : `<p class="muted">Aucun plat pour l'instant. Ajoutez le premier.</p>`;
+  }
+  $("dishes").addEventListener("click", async e => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const d = dishes.find(x => x.id === b.dataset.id); if (!d) return;
+    if (b.dataset.act === "edit") return openDish(d);
+    if (b.dataset.act === "toggle"){ await sb.from("dishes").update({ available:!d.available }).eq("id", d.id); return loadDishes(); }
+    if (b.dataset.act === "del"){
+      if (!window.confirm(`Supprimer « ${d.name} » ?`)) return;
+      const paths = [d.model_path, d.poster_path].filter(Boolean);
+      if (paths.length) await sb.storage.from(BUCKET).remove(paths);
+      await sb.from("dishes").delete().eq("id", d.id); toast("Plat supprimé"); loadDishes();
+    }
+  });
+
+  // ---------- dish form ----------
+  const pv = $("pv");
+  function showDims(){
+    if (!base) { $("dims").hidden = true; return; }
+    const target = Number($("dSize").value);
+    const big = Math.max(base.x, base.z);
+    const s = target > 0 ? (target/100) / big : 1;
+    pv.setAttribute("scale", `${s} ${s} ${s}`);
+    $("dims").hidden = false;
+    $("dims").textContent = `Taille sur la table : ${(base.x*s*100).toFixed(1)} × ${(base.z*s*100).toFixed(1)} cm, hauteur ${(base.y*s*100).toFixed(1)} cm`;
+    return s;
+  }
+  pv.addEventListener("load", () => {
+    $("pvEmpty").hidden = true;
+    pv.setAttribute("scale", "1 1 1");
+    const d = pv.getDimensions(); base = { x:d.x, y:d.y, z:d.z };
+    if (!$("dSize").value) $("dSize").value = (Math.max(d.x, d.z) * 100).toFixed(1);
+    showDims();
+  });
+  pv.addEventListener("error", () => { $("dErr").textContent = "Ce fichier 3D ne s'ouvre pas. Exportez-le en GLB."; });
+  $("dSize").addEventListener("input", showDims);
+  $("glb").addEventListener("change", () => {
+    file = $("glb").files[0] || null; $("dErr").textContent = "";
+    if (!file) return;
+    const mb = file.size / 1048576;
+    $("glbLabel").textContent = `${file.name} · ${mb.toFixed(1)} Mo`;
+    if (mb > 15) $("dErr").textContent = "Fichier lourd : le menu chargera lentement. Exportez une version plus légère si possible.";
+    base = null; $("dSize").value = ""; pv.src = URL.createObjectURL(file);
+  });
+
+  function openDish(d){
+    editing = d || null; file = null; base = null; $("dForm").reset(); $("dErr").textContent = "";
+    $("glb").value = ""; $("glbLabel").textContent = d ? "Remplacer le fichier 3D (optionnel)" : "Choisir le fichier 3D (.glb)";
+    $("dTitle").textContent = d ? "Modifier le plat" : "Nouveau plat";
+    $("dName").value = d?.name || ""; $("dCat").value = d?.category || ""; $("dPrice").value = d?.price ?? "";
+    $("dDesc").value = d?.description || ""; $("dAvail").checked = d ? d.available : true;
+    $("dims").hidden = true; $("prog").hidden = true;
+    if (d?.model_url){ pv.src = d.model_url; $("pvEmpty").hidden = true; if (d.size_cm) $("dSize").value = d.size_cm; }
+    else { pv.removeAttribute("src"); $("pvEmpty").hidden = false; }
+    $("dlg").showModal();
+  }
+  $("addDish").addEventListener("click", () => openDish(null));
+  $("cancel").addEventListener("click", () => $("dlg").close());
+
+  function setProg(p){ $("prog").hidden = false; $("prog").firstElementChild.style.width = p + "%"; }
+  $("save").addEventListener("click", async () => {
+    $("dErr").textContent = "";
+    const name = $("dName").value.trim();
+    if (!name){ $("dErr").textContent = "Donnez un nom au plat."; return; }
+    if (!editing && !file){ $("dErr").textContent = "Ajoutez le fichier 3D du plat."; return; }
+    if (!base){ $("dErr").textContent = "Attendez que l'aperçu 3D se charge."; return; }
+    $("save").disabled = true;
+    try {
+      const scale = showDims() || 1;
+      const row = { restaurant_id:R.id, name, category:$("dCat").value.trim() || null, description:$("dDesc").value.trim() || null,
+        price:$("dPrice").value === "" ? null : Number($("dPrice").value), scale, size_cm:Number($("dSize").value) || null, available:$("dAvail").checked };
+      const key = editing ? (editing.model_path || "").split("/").pop()?.replace(/\.glb$/,"") || uid() : uid();
+      setProg(15);
+      if (file){
+        const path = `${R.id}/${key}-${Date.now()}.glb`;
+        const up = await sb.storage.from(BUCKET).upload(path, file, { contentType:"model/gltf-binary", upsert:true });
+        if (up.error) throw up.error;
+        if (editing?.model_path) await sb.storage.from(BUCKET).remove([editing.model_path]);
+        row.model_path = path; row.model_url = pub(path);
+      }
+      setProg(65);
+      pv.setAttribute("camera-orbit", "25deg 62deg auto"); pv.jumpCameraToGoal();
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const blob = await pv.toBlob({ mimeType:"image/webp", qualityArgument:.9, idealAspect:false });
+      const ppath = `${R.id}/${key}-${Date.now()}.webp`;
+      const pu = await sb.storage.from(BUCKET).upload(ppath, blob, { contentType:"image/webp", upsert:true });
+      if (!pu.error){ if (editing?.poster_path) await sb.storage.from(BUCKET).remove([editing.poster_path]); row.poster_path = ppath; row.poster_url = pub(ppath); }
+      setProg(85);
+      if (!editing) row.position = (dishes.reduce((m, d) => Math.max(m, d.position || 0), 0)) + 1;
+      const q = editing ? sb.from("dishes").update(row).eq("id", editing.id) : sb.from("dishes").insert(row);
+      const { error } = await q; if (error) throw error;
+      setProg(100); toast("Plat enregistré"); $("dlg").close(); loadDishes();
+    } catch(err){
+      console.error(err); $("dErr").textContent = "Erreur : " + (err.message || err);
+    } finally { $("save").disabled = false; }
+  });
+
+  boot();
+}
+</script>
+</body>
+</html>
