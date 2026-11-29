@@ -1,13 +1,13 @@
-/* VOICE: a small, well-loved café — warm, tidy, a little playful
+/* VOICE: a small, well-loved café — warm, classic, a little playful
    IDEA: a printed café menu card with each dish sitting on its own lit plate
    PICTURE: the dish itself, turning softly on a blush "spotlight" plate
-   COLOUR/TYPE: blush ground, cocoa ink, tomato accent, butter highlight; Instrument Serif + Manrope
+   COLOUR/TYPE: beige ground, deep burgundy ink and accent, sand highlight; Instrument Serif + Manrope
    LAYOUT: name band, sticky category pills, two-column dish grid, bottom sheet with the big 3D view */
 :root{color-scheme:light dark;
-  --bg:light-dark(#f8ebe6,#1a1211);--paper:light-dark(#fffaf7,#241a18);--ink:light-dark(#2a1b17,#f6e9e3);
-  --mut:light-dark(#7d6660,#b9a39c);--line:light-dark(#ecd8d1,#3a2c29);--acc:#d9472b;--acc-ink:#fff;
-  --butter:light-dark(#f6d26b,#e2b94a);--plate:light-dark(#fff,#2d211f);--ok:#2f8f5b;
-  --r:24px;--shadow:0 1px 0 light-dark(#ecd8d1,#3a2c29),0 14px 30px -18px rgb(80 30 20/.35)}
+  --bg:light-dark(#f1e6d6,#1c1213);--paper:light-dark(#faf4ea,#26191a);--ink:light-dark(#2e1417,#f3e6d6);
+  --mut:light-dark(#7a6358,#bba79a);--line:light-dark(#e2d2bb,#3d2a2b);--acc:light-dark(#7a1f2b,#c4505f);--acc-ink:light-dark(#faf4ea,#1c1213);
+  --butter:light-dark(#ead7b7,#4a2f2c);--plate:light-dark(#fffdf8,#2f2021);--ok:#2f8f5b;
+  --r:24px;--shadow:0 1px 0 light-dark(#e2d2bb,#3d2a2b),0 14px 30px -18px rgb(70 20 25/.35)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -22,7 +22,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn[disabled]{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .muted{color:var(--mut)}
-.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--butter);color:#3a2400}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--butter);color:var(--acc)}
 .field{display:grid;gap:6px}
 .field label{font-size:14px;font-weight:700}
 .field input,.field select,.field textarea{width:100%;min-height:48px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);font-size:16px}

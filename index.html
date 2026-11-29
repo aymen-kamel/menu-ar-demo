@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Menu 3D</title>
-<meta name="theme-color" content="#f8ebe6">
+<meta name="theme-color" content="#f1e6d6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
@@ -23,13 +23,13 @@
 .cats .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
 .cats .wrap::-webkit-scrollbar{display:none}
 .cat{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:700;font-size:15px;cursor:pointer}
-.cat[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.cat[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);box-shadow:none}
 section.group{padding:18px 0 6px}
 section.group h2{font-size:34px;margin:0 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
 .dish{display:flex;flex-direction:column;text-align:left;border:0;padding:0;cursor:pointer;overflow:hidden;transition:transform .2s}
 .dish:active{transform:scale(.98)}
-.plate{position:relative;aspect-ratio:1/1;background:radial-gradient(60% 55% at 50% 58%,var(--plate) 0 62%,transparent 63%),radial-gradient(90% 80% at 50% 40%,light-dark(#fdf1ec,#2a1f1c),light-dark(#f4dcd4,#1f1715));}
+.plate{position:relative;aspect-ratio:1/1;background:radial-gradient(60% 55% at 50% 58%,var(--plate) 0 62%,transparent 63%),radial-gradient(90% 80% at 50% 40%,light-dark(#faf1e4,#2a1c1d),light-dark(#e8d8c1,#1f1516));}
 .plate img,.plate model-viewer{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain}
 .plate .badge{position:absolute;top:12px;left:12px}
 .dish .body{padding:14px 16px 16px;display:grid;gap:4px}
@@ -42,11 +42,11 @@ section.group h2{font-size:34px;margin:0 0 12px}
 footer{padding:36px 0 48px;text-align:center;font-size:13px;color:var(--mut)}
 /* sheet */
 dialog{border:0;padding:0;margin:auto 0 0;width:100%;max-width:100%;max-height:96dvh;height:96dvh;background:var(--paper);color:var(--ink);border-radius:28px 28px 0 0;overflow:hidden}
-dialog::backdrop{background:rgb(30 12 8/.45)}
+dialog::backdrop{background:rgb(40 10 15/.5)}
 dialog[open]{animation:up .32s cubic-bezier(.2,.8,.2,1)}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .sheet{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100%}
-.stage{position:relative;background:radial-gradient(70% 60% at 50% 45%,light-dark(#fff,#33262300),transparent),linear-gradient(light-dark(#fbefe9,#241a18),light-dark(#f4dcd4,#1d1513))}
+.stage{position:relative;background:radial-gradient(70% 60% at 50% 45%,light-dark(#fff,#33262300),transparent),linear-gradient(light-dark(#f8eee0,#26191a),light-dark(#e8d8c1,#1d1314))}
 .stage model-viewer{width:100%;height:100%}
 .close{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:var(--paper);box-shadow:var(--shadow);cursor:pointer;display:grid;place-items:center;z-index:2}
 .grab{position:absolute;top:8px;left:50%;width:44px;height:5px;border-radius:9px;background:var(--line);transform:translateX(-50%)}
