@@ -3,12 +3,11 @@
    PICTURE: the dish itself, turning softly on a blush "spotlight" plate
    COLOUR/TYPE: beige ground, deep burgundy ink and accent, sand highlight; Instrument Serif + Manrope
    LAYOUT: name band, sticky category pills, two-column dish grid, bottom sheet with the big 3D view */
-:root{color-scheme:light dark;
-  --bg:light-dark(#f1e6d6,#1c1213);--paper:light-dark(#faf4ea,#26191a);--ink:light-dark(#2e1417,#f3e6d6);
-  --mut:light-dark(#7a6358,#bba79a);--line:light-dark(#e2d2bb,#3d2a2b);--acc:light-dark(#7a1f2b,#c4505f);--acc-ink:light-dark(#faf4ea,#1c1213);
-  --butter:light-dark(#ead7b7,#4a2f2c);--plate:light-dark(#fffdf8,#2f2021);--ok:#2f8f5b;
-  --r:24px;--shadow:0 1px 0 light-dark(#e2d2bb,#3d2a2b),0 14px 30px -18px rgb(70 20 25/.35)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+  --bg:#f1e6d6;--paper:#faf4ea;--ink:#2e1417;
+  --mut:#7a6358;--line:#e2d2bb;--acc:#7a1f2b;--acc-ink:#faf4ea;
+  --butter:#ead7b7;--plate:#fffdf8;--ok:#2f8f5b;
+  --r:24px;--shadow:0 1px 0 #e2d2bb,0 14px 30px -18px rgb(70 20 25/.35)}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
