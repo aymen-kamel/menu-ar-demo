@@ -7,6 +7,7 @@
   const DEMO = {
     restaurant:{id:"demo",slug:"demo",name:"Café Démo",tagline:"Notre carte, en 3D sur votre table",currency:"DT"},
     dishes:[
+      {id:"d0",name:"Brochettes mixtes",category:"Grillades",description:"Bœuf, poivrons, oignons et légumes grillés, servies sur assiette.",price:22,model_url:"brochettes.glb",poster_url:null,scale:0.00249,available:true,position:0},
       {id:"d1",name:"Burger maison",category:"Plats",description:"Bœuf, cheddar, salade, tomate, pain brioché.",price:18.5,model_url:"burger.glb",poster_url:null,scale:1,available:true,position:1},
       {id:"d2",name:"Gâteau chocolat",category:"Desserts",description:"Ganache, crème légère et cerises.",price:9,model_url:"cake.glb",poster_url:null,scale:1,available:true,position:2}
     ]
